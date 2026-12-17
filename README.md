@@ -12,6 +12,20 @@ O Lotus CT Analytics integra engenharia de dados, análise de indicadores, visua
 ![Tableau](https://img.shields.io/badge/BI-Tableau-orange)
 ![Domain](https://img.shields.io/badge/Domain-Sports%20Analytics-green)
 
+
+### Resumo executivo
+
+| Indicador | Resultado |
+|---|---:|
+| Aulas analisadas | 4.235 |
+| Check-ins | 16.545 |
+| Friday Gap | -22,3% |
+| Variação da média de check-ins por quarta-feira (pós-Challenge) | +11,59% |
+
+A análise identificou oportunidades na grade de sexta-feira e crescimento de frequência no período posterior ao Lotus Challenge, sem atribuir causalidade à intervenção.
+
+**Entregáveis:** três dashboards Tableau, sete scripts Python demonstrativos e documentação de metodologia e governança.
+
 ---
 
 ## 🎯 1. Contexto e Objetivo
@@ -39,7 +53,7 @@ Mais do que desenvolver dashboards, o objetivo é construir uma metodologia de g
 
 A primeira entrega analítica contempla o estudo da frequência e da performance operacional do Lotus CT.
 
-**Período analisado:** 02/01/2025 a 30/09/2026.
+**Período analisado:** 2 de janeiro de 2025 a 30 de setembro de 2026.
 
 **Cobertura:** 4.235 aulas e 16.545 check-ins.
 
@@ -373,44 +387,45 @@ A confiabilidade dos indicadores é uma etapa fundamental do projeto.
 
 ```text
 lotus-ct-analytics/
-│
 ├── README.md
+├── GUIA_DE_PREENCHIMENTO.md
 ├── .gitignore
 ├── requirements.txt
-│
+├── assets/
 ├── src/
 │   ├── extraction/
+│   │   └── extrator_ocupacao.py
 │   ├── transformation/
 │   │   └── etl_ocupacao_checkin.py
 │   ├── validation/
+│   │   ├── auditoria_presencas.py
+│   │   ├── diagnosticar_grade_historica.py
+│   │   └── diagnosticar_horarios.py
 │   ├── modeling/
 │   │   └── modelo.py
 │   └── analytics/
 │       └── analise.py
-│
 ├── data/
 │   ├── raw/
+│   │   ├── checkins/
+│   │   ├── ocupacao/
+│   │   └── treinos/
 │   ├── trusted/
 │   ├── gold/
 │   └── sample/
-│
 ├── dashboards/
 │   ├── screenshots/
 │   │   ├── 01-visao-geral.png
 │   │   ├── 02-diagnostico-sexta.png
 │   │   └── 03-impacto-challenge.png
 │   └── tableau/
-│
-└── docs/
-    ├── metodologia.md
-    ├── 01-data-pipeline-etl.md
-    ├── 02-modelagem-de-dados.md
-    └── 03-business-intelligence.md
+├── docs/
+│   └── historico/
+└── tests/
+    └── README.md
 ```
 
-A estrutura acima representa a organização prevista para a versão pública e será atualizada progressivamente conforme a evolução do projeto.
-
-Os arquivos históricos de documentação serão preservados para registrar as diferentes etapas de desenvolvimento.
+Árvore resumida da estrutura existente (READMEs auxiliares omitidos). As pastas de dados contêm apenas documentação nesta versão. `modelo.py` gera uma matriz de periodização, não um modelo dimensional.
 
 ---
 
@@ -434,8 +449,8 @@ python -m venv .venv
 
 Windows:
 
-```bash
-.venv\Scripts\activate
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
 Linux ou macOS:
@@ -445,12 +460,6 @@ source .venv/bin/activate
 ```
 
 ### Instalar as dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-Dependências principais:
 
 ```bash
 pip install -r requirements.txt
@@ -469,6 +478,24 @@ A execução completa depende da disponibilização das fontes de dados e da con
 Por questões de privacidade, as bases operacionais originais não fazem parte do repositório público.
 
 A reprodução integral dos resultados dependerá de uma base demonstrativa ou anonimizada, prevista para uma etapa posterior.
+
+### Nota de reprodução da versão pública
+
+Os sete scripts publicados são uma seleção demonstrativa, não a reprodução integral dos dashboards históricos. O extrator lê JSON local autorizado (sem sessão HTTP); o ETL aceita Excel de ocupação ou `ocupacao_raw.csv` e check-ins HTML. Não misture exportações de ocupação sobrepostas. Os diagnósticos de presença usam CSV histórico com esquema próprio, não a planilha de check-ins do ETL. `modelo.py` gera uma matriz demonstrativa de treinos, não um modelo dimensional. Dados, relatórios locais e workbook Tableau com extrato incorporado não são distribuídos.
+
+Exemplos de comandos (na raiz):
+
+```bash
+python src/modeling/modelo.py --semana 2026-06-22
+python src/extraction/extrator_ocupacao.py --entrada data/raw/ocupacao
+python src/transformation/etl_ocupacao_checkin.py
+python src/analytics/analise.py
+python src/validation/auditoria_presencas.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
+python src/validation/diagnosticar_grade_historica.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
+python src/validation/diagnosticar_horarios.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
+```
+
+Os comandos dependem de entradas privadas apropriadas. Não publicar saídas nem dados pessoais. Link Tableau Public pendente de autorização e revisão do extrato.
 
 ---
 
@@ -704,21 +731,3 @@ A proposta é utilizar o conhecimento de negócio adquirido ao longo da carreira
 **Desenvolvido por Victor Biscaia**
 
 Lotus CT Analytics | 2026
-
-## Nota de reprodução da versão pública
-
-Os sete scripts publicados são uma seleção demonstrativa, não a reprodução integral dos dashboards históricos. O extrator lê JSON local autorizado (sem sessão HTTP); o ETL aceita Excel de ocupação ou `ocupacao_raw.csv` e check-ins HTML. Não misture exportações de ocupação sobrepostas. Os diagnósticos de presença usam CSV histórico com esquema próprio, não a planilha de check-ins do ETL. `modelo.py` gera uma matriz demonstrativa de treinos, não um modelo dimensional. Dados, relatórios locais e workbook Tableau com extrato incorporado não são distribuídos.
-
-Exemplos de comandos (na raiz):
-
-```bash
-python src/modeling/modelo.py --semana 2026-06-22
-python src/extraction/extrator_ocupacao.py --entrada data/raw/ocupacao
-python src/transformation/etl_ocupacao_checkin.py
-python src/analytics/analise.py
-python src/validation/auditoria_presencas.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
-python src/validation/diagnosticar_grade_historica.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
-python src/validation/diagnosticar_horarios.py --entrada data/raw/checkins/presencas_historico_2025_2026.csv
-```
-
-Os comandos dependem de entradas privadas apropriadas. Não publicar saídas nem dados pessoais. Link Tableau Public pendente de autorização e revisão do extrato.
