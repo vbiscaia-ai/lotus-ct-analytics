@@ -1,0 +1,3 @@
+# assets
+
+Identidade visual autorizada.
